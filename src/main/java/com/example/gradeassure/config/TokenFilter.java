@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -27,7 +28,7 @@ public class TokenFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String httpHeader = request.getHeader("Authorization");
-        if (httpHeader != null && !httpHeader.isBlank() && httpHeader.startsWith("Bearer")) {
+        if (httpHeader != null && !httpHeader.isBlank() && httpHeader.startsWith("Bearer ")) {
             try {
                 String jwt = httpHeader.substring(7);
                 String username = jwtUtils.testingToken(jwt);
@@ -40,8 +41,9 @@ public class TokenFilter extends OncePerRequestFilter {
                 if (SecurityContextHolder.getContext().getAuthentication() == null) {
                     SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                 }
-            } catch (JWTVerificationException jwtVerificationException) {
-                response.sendError(HttpServletResponse.SC_BAD_GATEWAY, "Jwt invalid");
+            } catch (JWTVerificationException | UsernameNotFoundException e) {
+                // Continue as anonymous: protected endpoints answer 401, login still works
+                logger.debug("Ignoring invalid token", e);
             }
         }
         filterChain.doFilter(request, response);

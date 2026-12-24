@@ -14,21 +14,16 @@ import com.example.gradeassure.repository.StudentRepository;
 import com.example.gradeassure.repository.TeacherRepository;
 import com.example.gradeassure.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    private final JavaMailSender javaMailSender;
     private final JwtUtils jwtUtils;
     private final TeacherRepository teacherRepository;
     private final SchoolAdminRepository schoolAdminRepository;
@@ -43,20 +38,6 @@ public class AuthService {
                 .build();
         if (userRepository.existsByEmail(request.getEmail()))
             throw new RuntimeException("Вы уже зарегистрированы email: " + request.getEmail());
-        try {
-            Random random = new Random();
-            String code = String.valueOf(random.nextInt(99)) + String.valueOf(random.nextInt(99)) + String.valueOf(random.nextInt(99));
-            SimpleMailMessage message = new SimpleMailMessage();
-            System.out.println(code);
-            message.setTo(request.getEmail());
-            message.setSubject("Код:" + code);
-            message.setText("Не кому не показывайте этот код");
-            javaMailSender.send(message);
-            user.setCode(code);
-        } catch (Exception e) {
-            System.err.println("Failed to send email: " + e.getMessage());
-            user.setCode("123456");
-        }
         userRepository.save(user);
         Role role = roles(user, String.valueOf(request.getRoleRequest()));
         user.setRole(role);
