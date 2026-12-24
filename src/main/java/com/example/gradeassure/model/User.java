@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
+import java.time.Instant;
 import javax.validation.constraints.NegativeOrZero;
 
 @Entity
@@ -23,6 +24,8 @@ public class User {
     private String email;
     private String password;
     private String code;
+    private Instant codeExpiresAt;
+    private Integer codeAttempts;
     @Enumerated(EnumType.STRING)
     private Role role;
 

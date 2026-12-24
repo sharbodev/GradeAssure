@@ -36,7 +36,7 @@ public class TestStudentApi {
 
     @GetMapping("find/all/test")
     @Operation(summary = "page in figma Test")
-    @PreAuthorize("hasAnyAuthority('STUDENT')")
+    @PreAuthorize("hasAuthority('STUDENT') and #email == authentication.name")
     public List<TestStudentResponse> findAllTestStudent(@RequestParam String email) {
         return testStudentService.findAllTestStudent(email);
     }

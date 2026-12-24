@@ -16,6 +16,7 @@ import java.util.List;
 public class RequestTeacherApi {
     private final RequestTeacherService requestTeacherService;
 
+    @PreAuthorize("hasAuthority('TEACHER') and #email == authentication.name")
     @PostMapping("send/request/create")
     public RequestTeacherResponse sendRequestCreate(@RequestParam String subject,
                                                     @RequestParam int days,
@@ -23,6 +24,7 @@ public class RequestTeacherApi {
         return requestTeacherService.sendRequestCreate(email, subject, days);
     }
 
+    @PreAuthorize("hasAuthority('TEACHER') and #email == authentication.name")
     @PostMapping("send/request/check")
     public RequestTeacherResponse sendCheck(@RequestParam List<Long> testId,
                                             @RequestParam int days,
